@@ -14,7 +14,7 @@ jobs:
       CCACHE_NOHASHDIR: "true"
       CCACHE_HARDLINK: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Prepare Configuration
         run: |
           CONFIG_ENV=$(grep -w "CONFIG_ENV" Profiles/jason_mokee.env | head -n 1 | cut -d "=" -f 2)
@@ -61,7 +61,7 @@ jobs:
 
       - name: Free Disk Space (Ubuntu)
         if: env.LXC_ENABLE == 'true'
-        uses: jlumbroso/free-disk-space@main
+        uses: jlumbroso/free-disk-space@v2
         with:
           tool-cache: true
           android: false
@@ -73,7 +73,7 @@ jobs:
 
       - name: Maximize build space
         if: env.LXC_ENABLE != 'true'
-        uses: easimon/maximize-build-space@master
+        uses: easimon/maximize-build-space@v10
         with:
           root-reserve-mb: 20480
           temp-reserve-mb: 4096
@@ -442,10 +442,12 @@ jobs:
           patch -p1 < [patch_file].patch || true
 
       - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@v1.2.27
         with:
-          key: build-kernel-${{ env.DEVICE_NAME }}${{ env.UPLOADNAME }}
-          max-size: 2G
+          key: build-kernel-${{ env.DEVICE_NAME }}
+          restore-keys: build-kernel-${{ env.DEVICE_NAME }}-
+          append-timestamp: false
+          max-size: 5G
 
       - name: Remove -dirty suffix
         run: |
@@ -559,8 +561,8 @@ jobs:
           rm -f $GITHUB_WORKSPACE/boot_source_${{ env.DEVICE_NAME }}.img
 
       - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: Kernel-${{ env.PACK_NAME }}
-          path: |
-            device_kernel/${{ env.PACK_NAME }}
+          name: ${{ env.PACK_NAME }}
+          path: device_kernel/${{ env.PACK_NAME }}
+          archive: false
